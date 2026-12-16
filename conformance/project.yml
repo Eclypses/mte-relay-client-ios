@@ -1,0 +1,67 @@
+# XcodeGen spec for the on-device conformance host.
+#
+# The v5 client guide's acceptance run has to execute against a real relay with real MTE, and
+# a bare XCTest bundle cannot: Relay keeps a host record in the keychain, which an unsigned
+# test bundle cannot reach (OSStatus -34018), so every request fails before it is sent. Hosting
+# the tests in a signed app fixes that — the same requirement the README states for customers.
+#
+# Points at the package by local path, not the published one, so it tests the working tree.
+#
+# Regenerate with:  cd conformance && xcodegen generate
+name: RelayConformance
+options:
+  bundleIdPrefix: com.eclypses.conformance
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "16.0"
+
+packages:
+  Relay:
+    path: ../
+
+targets:
+  RelayConformanceHost:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: Relay
+        product: Relay
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eclypses.conformance.host
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.9"
+        # Ad-hoc signing is enough and no entitlements file is required; without it the
+        # keychain read at pairing fails and nothing else in the suite can run.
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_IDENTITY: "-"
+
+  RelayConformanceTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: RelayConformanceHost
+      - package: Relay
+        product: Relay
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eclypses.conformance.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.9"
+
+schemes:
+  RelayConformance:
+    build:
+      targets:
+        RelayConformanceHost: all
+        RelayConformanceTests: [test]
+    test:
+      targets:
+        - RelayConformanceTests
+      gatherCoverageData: false

@@ -1,0 +1,8 @@
+{
+  "site": "relay.eclypses.com",
+  "page": "docs/mte-relay-server/client-libraries/iOS.md",
+  "version_file": "Classes/Relay/Storage/Settings.swift",
+  "version_pattern": "relayVersion = \"([^\"]+)\"",
+  "version_token": "%%V5_SWIFT_CLIENT%%",
+  "skill": "static/skills/integrate-mte-relay-mobile/references/ios.md"
+}
